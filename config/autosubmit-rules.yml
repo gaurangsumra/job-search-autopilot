@@ -1,0 +1,78 @@
+# ============================================================================
+# AUTO-SUBMIT RULES — the gate between "staged" and "submitted without review".
+# ----------------------------------------------------------------------------
+# THIS FILE IS THE HUMAN-READABLE SPEC. The enforced implementation is
+# tools/gate.py (pure-stdlib, unit-tested in tests/test_gate.py). They must stay
+# in sync (tests/test_spec_sync.py checks it); gate.py wins at runtime. gate.py
+# FAILS CLOSED — any missing/unknown value blocks rather than passing.
+#
+# Default posture: STAGE, don't submit. An application is submitted unattended
+# only when it clears EVERY soft gate AND trips NO hard stop. Anything else
+# drops to the review queue fully pre-filled. Numeric limits (fit threshold,
+# caps, comp floor, standing resume path) come from config/profile.yml, so this
+# spec names the gates; your profile sets the values.
+#
+# PERSISTENCE INVARIANT (crash-safety, in store.py): never mark a URL applied or
+# an application `submitted` until the dependent write has committed and the
+# submit is CONFIRMED in-browser. An interrupted run re-processes; it never
+# silently drops or double-submits.
+# ============================================================================
+
+version: 1
+
+tiers:
+
+  auto_submit:
+    description: "Submitted unattended. Must clear ALL soft gates and trip no hard stop."
+    gates:
+      - id: target_list
+        rule: "Company is on the portals.yml watchlist OR the role scored >= fit_threshold."
+      - id: fit_threshold
+        rule: "Evidence-cleared fit decision is auto_stage and fit score >= profile fit_threshold."
+      - id: live
+        rule: "URL passed the deterministic liveness check within profile liveness_max_age_hours."
+      - id: resume_standing
+        rule: "Attaches the STANDING pre-approved PDF (profile resume.standing_pdf) as-is. Tailoring or a stale PDF drops to review."
+      - id: full_bank_coverage
+        rule: "Every form field maps to an answer-bank entry with confidence: verified."
+      - id: no_personalization_debt
+        rule: "No field requires_personalization unless THIS company's filled version is already verified."
+      - id: no_open_gates
+        rule: "No field touches a hard_fact whose gate is still open (e.g. an EEO field required with no decline option)."
+      - id: no_novel_freetext
+        rule: "No free-text question lacks a verified canonical mapping. One novel essay => review."
+      - id: volume_cap
+        rule: "Within the profile caps: daily and per_company auto-submit limits."
+      - id: top_n_rank
+        rule: "Only the day's top auto_submit_top_n roles by fit may auto-submit. Unranked or below-rank => review (fail closed)."
+
+  review_then_submit:
+    description: "Default tier. Fully pre-filled; you approve in the queue. Your edits feed the answer bank."
+    rule: "Anything that fails one soft gate but is a real fit lands here, fully drafted."
+
+  drop:
+    description: "Never queued."
+    rule: "Fails fit, dead link, excluded seniority/sector per profile scan rules, or duplicate."
+
+# --- Hard stops (never auto-submit, regardless of coverage) ------------------
+hard_stops:
+  - id: required_salary_below_floor
+    rule: "A single hard-required salary field below profile comp_floor (0 disables)."
+  - id: cover_letter_required
+    rule: "A required cover letter is present (cover letters are always reviewed). Optional ones are fine."
+  - id: eeo_required_no_decline
+    rule: "A required demographic/EEO field offers no decline option. (Otherwise auto-pick 'decline to self-identify'.)"
+  - id: referral_freetext_present
+    rule: "A referral / 'who referred you' free-text field is present (never fabricate a referral)."
+  - id: assessment_or_test_linked
+    rule: "An assessment, timed test, or external skills challenge is linked in the flow."
+  - id: login_required_no_credential
+    rule: "Login/account creation is required and no stored credential exists for that ATS."
+  - id: captcha_present
+    rule: "A VISIBLE / interactive captcha is present. Invisible reCAPTCHA v3 scores silently and does NOT hard-stop."
+
+# --- The learning loop -------------------------------------------------------
+learning_loop:
+  capture: "Every staged application you edit before approving: diff each changed field against the draft, write your version into answer-bank.yml at the matched key, set confidence: verified."
+  graduation: "As verified coverage grows, applications made only of covered question types start clearing full_bank_coverage on their own and move into auto_submit with no rule change. A novel question instantly drops that application back to review."
+  confidence_decay: "An answer unused for 180 days drops verified -> draft (re-confirm before unattended send). Facts don't decay; essays can go stale."

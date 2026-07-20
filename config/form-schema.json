@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "ParsedApplicationForm",
-  "description": "Structured representation of a live application form, produced by reading the Chrome-rendered page (see prompts/form_extraction.md). This is the contract gate.py consumes. Modeled on the lab2scale tool_use extraction pattern: a fixed schema that forces well-formed, gate-able output instead of prose.",
+  "description": "Structured representation of a live application form, produced by reading the Chrome-rendered page (see prompts/form_extraction.md). This is the contract gate.py consumes. Uses a fixed schema that forces well-formed, gate-able output instead of prose.",
   "type": "object",
   "required": ["company", "role", "url", "fields"],
   "properties": {

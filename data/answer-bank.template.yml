@@ -1,0 +1,32 @@
+# ============================================================================
+# answer-bank.template.yml — your verified, reusable application answers.
+# Copy to data/answer-bank.yml. Confidence drives the gate: only `verified`
+# fields count toward full coverage, so the gate opens exactly as fast as your
+# verified answers justify — never faster.
+# ============================================================================
+
+hard_facts:
+  # Stable facts reused on every form. Set confidence: verified once confirmed.
+  full_name:      { value: "", confidence: needs_fact }
+  email_primary:  { value: "", confidence: needs_fact }
+  phone:          { value: "", confidence: needs_fact }
+  work_auth:      { value: "", confidence: needs_fact }   # e.g. "Yes" / "No sponsorship needed"
+  location:       { value: "", confidence: needs_fact }
+
+question_templates:
+  # Reusable answers to recurring free-text prompts. Ones that must be rewritten
+  # per company set requires_personalization: true — the gate holds them until
+  # THIS company's version is verified.
+  why_company:
+    answer: ""
+    confidence: draft
+    requires_personalization: true
+  proudest_achievement:
+    answer: ""
+    confidence: draft
+    requires_personalization: false
+
+phrasing_rules:
+  # Your voice/style constraints, enforced when drafting. Neutral examples:
+  - "Prefer plain language over jargon."
+  - "Never exceed the field's character limit."

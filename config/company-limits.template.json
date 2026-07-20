@@ -1,0 +1,17 @@
+{
+  "_comment": "Per-portal application caps. Some ATSs limit how many active or rolling applications one account may have. Record what you observe here so the pipeline surfaces over-cap roles (ranked, with links) instead of silently attempting or dropping them. Keys are company names; delete the example and add your own.",
+  "ExampleCorp": {
+    "portal": "jobs.example.com",
+    "enforcement": "hard",
+    "limit_type": "active_applications_per_account",
+    "max_active": 10,
+    "known_active": 0,
+    "known_capacity": 10,
+    "observed_at": "2026-01-01T00:00:00Z",
+    "account_scope": "your applicant account",
+    "evidence": "Where you saw the limit (a portal error, a help page, etc.).",
+    "submission_rule": "Do not attempt another submission until a new outcome or the dashboard confirms an open slot.",
+    "overflow_rule": "Keep over-cap roles in the review queue as company_limit_blocked; rank by fit before proposing any withdrawal.",
+    "alternate_identity_rule": "Never create or use another applicant identity automatically."
+  }
+}

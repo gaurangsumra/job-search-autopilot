@@ -1,0 +1,23 @@
+# ============================================================================
+# portals.template.yml — your company watchlist for discovery. Copy to
+# config/portals.yml. Discovery is Trackly-first (see docs/TRACKLY_SETUP.md);
+# companies whose postings Trackly does NOT carry are marked `trackly: false`
+# and reached via the site-scoped WebSearch fallback (docs/DISCOVERY_FALLBACK.md).
+#
+# No real companies ship here — this is structure only. Add your own.
+# ============================================================================
+
+defaults:
+  location: "your accepted locations, e.g. metro onsite/hybrid or remote in-region"
+  seniority: "your target band"
+  # Titles to exclude at discovery (mirror profile.yml seniority_ceiling).
+  exclude: [staffing agency, part-time, "8+ years"]
+
+# Each company: name, an ATS hint, and whether Trackly covers it.
+#   ats: greenhouse | ashby | lever | workday | generic
+#   trackly: true   -> found via Trackly discovery, no manual scan needed
+#   trackly: false  -> custom/greedy ATS; use the site-scoped WebSearch fallback,
+#                      and put the careers URL so the fallback can target it.
+companies:
+  - { name: ExampleATSCo,    ats: greenhouse, slug: example-slug,          trackly: true }
+  - { name: ExampleCustomCo, ats: generic,    careers: careers.example.com, trackly: false }

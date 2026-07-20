@@ -1,0 +1,49 @@
+# ============================================================================
+# profile.template.yml — everything the pipeline personalizes on.
+# Copy to config/profile.yml (via `cli init`) and fill it in. This file is the
+# ONLY place your identity, targets, caps, and thresholds live; the code reads
+# from here and never hard-codes a fact about you.
+#
+# The auto-submit gate reads the `autosubmit`, `comp_floor`, and `resume` blocks
+# (see tools/gate.py: GateConfig.from_profile). Defaults fail closed: an empty
+# resume.standing_pdf means nothing is ever "standing", so nothing auto-submits
+# until you set it.
+# ============================================================================
+
+identity:
+  full_name: ""
+  email: ""                     # your contact email (used in forms/outreach reply-to)
+  phone: ""
+  location: ""                  # e.g. "San Francisco Bay Area"
+  linkedin: ""
+  work_authorization: ""        # e.g. "authorized to work; no sponsorship needed"
+
+targets:
+  # Names here MUST match scorecard family names in config/scoring.yml.
+  role_families: []             # e.g. [generalist, specialist]
+  keywords: []                  # discovery search terms, e.g. ["product manager", "chief of staff"]
+
+location_policy:
+  metros: []                    # accepted onsite/hybrid metros, e.g. ["San Francisco Bay Area"]
+  remote_ok: true               # accept genuinely-remote roles anywhere in-region
+
+comp_floor: 0                   # hard salary floor for the gate; 0 disables the salary hard-stop
+
+seniority_ceiling: []           # title tokens dropped at discovery, e.g. [Staff, Principal, Director, VP]
+hard_excludes: []               # sectors/keywords to always drop, e.g. ["staffing agency", "8+ years"]
+
+resume:
+  standing_pdf: ""              # path to your pre-approved PDF — the auto-submit upload artifact
+  standing_source: ""           # editable master (e.g. .docx); NEVER attached, kept as read-only source
+
+autosubmit:
+  fit_threshold: 4.3            # gate: min fit score (of 5) to auto-submit
+  liveness_max_age_hours: 24    # gate: a link must have passed the liveness check this recently
+  auto_submit_top_n: 5          # gate: only the day's N highest-scored roles may auto-submit
+  caps:
+    daily: 5                    # gate: max auto-submits per day
+    per_company: 2              # gate: max auto-submits per company
+
+digest:
+  recipient: ""                 # email for the optional digest; blank = local HTML only
+  mode: local_html              # local_html | email

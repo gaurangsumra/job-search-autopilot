@@ -1,0 +1,53 @@
+# ============================================================================
+# scoring.template.yml — the role-family scorecards and routing knobs the
+# deterministic scorer (tools/fit_score.py) reads. Copy to config/scoring.yml.
+#
+# The model rates 0-4 on each scorecard dimension and per requirement; Python
+# here owns the weights, caps, coverage math, and routing. Everything below is
+# a neutral EXAMPLE — a product manager, a nurse, and a machinist would each
+# define their own families. Weights within a family should sum to ~100.
+# ============================================================================
+
+default_family: generalist
+raw_multiplier: 1.25            # scales weighted 0-4 ratings onto a 0-5 score
+
+thresholds:
+  fit_min: 4.3                  # >= this (with high confidence + coverage) can auto_stage
+  review_min: 3.3               # >= this routes to manual review; below is filtered
+  coverage_floor: 85.0          # weighted critical/core coverage % required to auto_stage
+
+caps:                           # hard ceilings on the score when a gap is present
+  severe_gap: 2.5               # missing critical credential / clearance / specialist domain
+  critical_gap: 3.2             # an unsupported critical requirement
+  specialist: 3.2               # a specialist domain with no matching evidence tag
+  seniority: 2.5                # JD body asks for a higher band than the title implies
+
+seniority_bands: [principal, staff, director, group]
+model_version: "your-rubric-v1"
+
+scorecards:
+  # EXAMPLE family 1 — a broad individual contributor.
+  generalist:
+    core_skill: 30
+    delivery: 20
+    domain_closeness: 15
+    stakeholder: 15
+    data_judgment: 10
+    trajectory: 10
+  # EXAMPLE family 2 — a domain specialist where depth dominates.
+  specialist:
+    specialist_depth: 35
+    core_skill: 20
+    delivery: 15
+    domain_closeness: 15
+    stakeholder: 10
+    trajectory: 5
+
+specialist_patterns:
+  # EXAMPLE: domains that demand matching evidence tags, or the score is capped.
+  # Two+ pattern hits (or a title hit) flags the domain; then evidence you cite
+  # must carry a tag equal to the domain name, else `specialist` cap applies.
+  regulated_domain:
+    - "\\bregulatory\\b"
+    - "\\bcompliance\\b"
+    - "\\baudit\\b"

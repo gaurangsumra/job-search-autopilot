@@ -1,0 +1,16 @@
+{
+  "_comment": "candidate-evidence bank. The scorer cites these IDs as the ONLY allowed proof; a positive competency claim with no cited evidence is downgraded. Never invent entries. Tag entries so specialist-domain checks can find matching proof. Fill via cli init + the onboarding prompt, or by hand.",
+  "profile_version": "your-profile-v1",
+  "application_preferences": {
+    "target_companies": [],
+    "target_compensation": null,
+    "minimum_compensation": null
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "tags": ["example-domain"],
+      "text": "One verified, specific accomplishment with scope and outcome. Replace this; add as many as you need, each with a stable ID."
+    }
+  ]
+}
