@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "job-search-autopilot"
+version = "0.1.0"
+description = "Discover, score, gate, and (optionally) auto-submit job applications, plus post-application hiring-manager outreach. Deterministic core in Python; full agentic loop as a Claude skill."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["job-search", "automation", "ats", "career"]
+dependencies = []
+
+[project.optional-dependencies]
+# The deterministic core is pure stdlib. These are only for optional paths.
+llm = ["anthropic>=0.40"]          # CLI-standalone scoring harness (skill mode uses Claude directly)
+dashboard = ["openpyxl>=3.1"]      # xlsx tracker export; HTML digest needs nothing
+dev = ["pytest>=8", "pre-commit>=3"]
+
+[project.scripts]
+autopilot = "tools.cli:main"
+
+[tool.setuptools]
+packages = ["tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

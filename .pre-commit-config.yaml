@@ -1,0 +1,13 @@
+# Privacy scrub as a commit gate. Runs the stdlib-only scanner on staged files;
+# a single hit (real email, phone, comp figure, or a denylisted identity term)
+# aborts the commit. This is the automated half of the clean-room rule — the
+# other half is you keeping .privacy-denylist.txt filled with your own tokens.
+repos:
+  - repo: local
+    hooks:
+      - id: privacy-scan
+        name: privacy scrub (no personal data in commits)
+        entry: python3 scripts/privacy_scan.py --staged
+        language: system
+        pass_filenames: false
+        always_run: true

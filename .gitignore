@@ -1,0 +1,42 @@
+# --- personal data: never committed -----------------------------------------
+# The privacy denylist holds your own identity tokens for the scrub. It is the
+# one file that is SUPPOSED to contain them, so it must never be committed.
+.privacy-denylist.txt
+
+# Runtime user data (only the *.template.* files are tracked).
+data/*.db
+data/*.sqlite
+data/*.json
+data/*.yml
+data/*.yaml
+!data/*.template.json
+!data/*.template.yml
+!data/.gitkeep
+config/profile.yml
+config/portals.yml
+config/scoring.yml
+config/company-limits.json
+!config/*.template.*
+!config/autosubmit-rules.yml
+!config/form-schema.json
+
+# Generated artifacts
+queue/
+*.pdf
+*.docx
+*.xlsx
+digest*.html
+secrets.env
+.jobsearch-automation/
+
+# --- python ------------------------------------------------------------------
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
