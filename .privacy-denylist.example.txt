@@ -1,0 +1,12 @@
+# .privacy-denylist.example.txt — copy to .privacy-denylist.txt and fill in.
+# The real file is gitignored (it is the ONE place your identity tokens live).
+# One term per line, case-insensitive substring match. The privacy scrub
+# (scripts/privacy_scan.py, the pre-commit hook, and CI) fails the commit if any
+# of these appear in tracked files. Add: your name(s), personal email handles,
+# schools, current/past employers, and any distinctive project or company names
+# that must never leak into the public repo.
+#
+# your-first-name
+# your-last-name
+# your-university
+# your-current-employer
