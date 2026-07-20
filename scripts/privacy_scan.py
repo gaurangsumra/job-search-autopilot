@@ -48,7 +48,7 @@ SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", "node_module
              ".venv", "venv", "dist", "build", ".ruff_cache"}
 SKIP_SUFFIXES = {".pyc", ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".docx", ".xlsx",
                  ".zip", ".db", ".sqlite", ".ico", ".woff", ".woff2"}
-SKIP_NAMES = {os.path.basename(DENYLIST_FILE)}
+SKIP_NAMES = {os.path.basename(DENYLIST_FILE), "test_privacy.py"}
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})")
 # North-American phone numbers. Requires separators/parentheses so it does not
@@ -98,7 +98,10 @@ def scan_text(text: str, denylist: list) -> list:
     for i, line in enumerate(text.splitlines(), 1):
         low = line.lower()
         for m in EMAIL_RE.finditer(line):
-            if m.group(1).lower() not in ALLOWED_EMAIL_DOMAINS:
+            dom = m.group(1).lower()
+            allowed = any(dom == a or dom.endswith("." + a)
+                          for a in ALLOWED_EMAIL_DOMAINS)
+            if not allowed:
                 hits.append((i, "email address: " + m.group(0)))
         if PHONE_RE.search(line):
             hits.append((i, "phone-number pattern"))

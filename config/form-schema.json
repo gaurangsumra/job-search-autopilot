@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ParsedApplicationForm",
+  "description": "Structured representation of a live application form, produced by reading the Chrome-rendered page (see prompts/form_extraction.md). This is the contract gate.py consumes. Modeled on the lab2scale tool_use extraction pattern: a fixed schema that forces well-formed, gate-able output instead of prose.",
+  "type": "object",
+  "required": ["company", "role", "url", "fields"],
+  "properties": {
+    "company": { "type": "string" },
+    "role": { "type": "string" },
+    "url": { "type": "string" },
+    "ats": { "type": "string", "enum": ["workday", "greenhouse", "ashby", "lever", "generic"] },
+    "fit_score": { "type": "number", "minimum": 0, "maximum": 5 },
+    "live_checked_at": { "type": "string", "description": "ISO datetime of last passing liveness check" },
+    "on_target_list": { "type": "boolean" },
+    "login_required": { "type": "boolean" },
+    "has_stored_credential": { "type": "boolean" },
+    "has_assessment": { "type": "boolean", "description": "form links a timed test / skills challenge" },
+    "required_salary_number": { "type": ["number", "null"], "description": "set only if a single hard-required salary number field exists" },
+    "resume": {
+      "type": "object",
+      "properties": {
+        "tailored": { "type": "boolean" },
+        "pdf_stale": { "type": "boolean" },
+        "pdf_path": { "type": "string" }
+      },
+      "required": ["tailored", "pdf_path"]
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "type", "required"],
+        "properties": {
+          "key": { "type": "string", "description": "the form field label, verbatim" },
+          "type": {
+            "type": "string",
+            "enum": ["short", "select", "multiselect", "freetext", "textarea", "essay", "file", "eeo", "demographic", "self_id", "boolean", "date"]
+          },
+          "required": { "type": "boolean" },
+          "options": { "type": "array", "items": { "type": "string" }, "description": "for select/eeo: the available choices, verbatim" },
+          "has_decline_option": { "type": "boolean", "description": "for eeo fields: does an option let you decline to self-identify" },
+          "char_limit": { "type": ["integer", "null"] },
+          "mapped_source": { "type": ["string", "null"], "description": "answer-bank key this field maps to, e.g. hard_facts.email_primary or question_templates.why_company" },
+          "confidence": { "type": "string", "enum": ["verified", "draft", "needs_fact", "none"] },
+          "requires_personalization": { "type": "boolean" },
+          "personalization_verified": { "type": "boolean", "description": "true only if THIS company's filled version is already verified" },
+          "gate": { "type": "boolean", "description": "true if this is a hard-fact gate field" },
+          "value": { "type": ["string", "null"], "description": "the answer the agent will submit" }
+        }
+      }
+    }
+  }
+}
