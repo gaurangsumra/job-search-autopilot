@@ -9,6 +9,8 @@ data/*.sqlite
 data/*.json
 data/*.yml
 data/*.yaml
+# calibration.md is generated from your real outcomes (company/role names) — never commit
+data/calibration.md
 !data/*.template.json
 !data/*.template.yml
 !data/.gitkeep
