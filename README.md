@@ -32,8 +32,16 @@ in CI so your data never ends up in a fork.
 ## Status
 
 Core is in progress: `store.py`, `gate.py`, `check_liveness.py`, `fit_score.py`,
-and `reconcile.py` with tests, plus the config templates. Discovery,
-digest, outreach, and the full docs land in later phases. See the build plan.
+`reconcile.py`, and `calibration.py` with tests, plus the config templates.
+Discovery, digest, outreach, and the full docs land in later phases. See the
+build plan.
+
+The outcome loop is closed end to end in the core: `reconcile.py` records each
+submitted application's real outcome (interview / offer / rejected) from
+recruiting mail, and `calibration.py` turns those outcomes into
+`data/calibration.md` — a short appendix the scorer reads so tomorrow's fit
+scores learn from what actually happened. Run it with `autopilot calibrate`
+(or `--dry-run`). It stays silent until at least three real outcomes exist.
 
 The first skill prompt, [`skill/prompts/fit_scoring.md`](skill/prompts/fit_scoring.md),
 is now present: it produces the anchored 0–4 ratings and cited evidence that

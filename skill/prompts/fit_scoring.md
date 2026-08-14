@@ -14,9 +14,11 @@ the inputs below, which the user fills via `autopilot init`.
 
 ## Inputs you are given
 
-1. **The job** — title + full description. If the full description is not
-   available, say so and stop (the scorer will route it to `needs_jd_review`);
-   never score a role from its title alone.
+1. **The job** — title + full description. Never score a role from its title
+   alone: if the full description is not available, note that in `summary` and
+   rate conservatively. You always return only the JSON below — JD-availability
+   gating is the harness's job (it sets the job's `jd_status`, and `fit_score.py`
+   routes an un-enriched role to `needs_jd_review` on its own).
 2. **`data/evidence.json`** — the candidate's verified evidence bank. Each entry
    has a stable `id`, `tags`, and `text`. These IDs are the **only** admissible
    proof. Never invent an ID or an accomplishment.
@@ -74,8 +76,9 @@ For a `critical` requirement that is a hard gate, set `type` to `credential`,
 
 A requirement rated **2 or higher must cite at least one real evidence ID**. The
 scorer automatically downgrades an uncited positive rating to 1 — a rationale is
-not proof. Only cite IDs that exist in `data/evidence.json`; citing an unknown ID
-lowers the overall confidence.
+not proof. Only cite IDs that exist in `data/evidence.json`: unknown IDs are
+dropped before scoring, so a positive rating resting only on unknown IDs is both
+downgraded to 1 **and** lowers overall confidence.
 
 ## Outcome calibration (if `data/calibration.md` is present)
 
@@ -102,7 +105,6 @@ gap between "can" and "cannot" perform the role.
     {
       "requirement": "Own a product area end to end and ship measurable outcomes",
       "criticality": "core",
-      "type": "skill",
       "rating": 3,
       "evidence_ids": ["E1"]
     },
@@ -110,16 +112,24 @@ gap between "can" and "cannot" perform the role.
       "requirement": "Operate in the role's regulated domain",
       "criticality": "critical",
       "type": "domain",
-      "rating": 2,
+      "rating": 3,
       "evidence_ids": ["E1"]
     }
   ],
   "years": { "required": 5, "comparable": 4 },
   "confidence": "high",
-  "confidence_reason": "Full JD; themes map to cited evidence; one adjacent domain gap.",
-  "summary": "Strong generalist fit with an adjacent regulated-domain ramp."
+  "confidence_reason": "Full JD; every theme maps to cited evidence.",
+  "summary": "Credible generalist fit with strong, cited adjacent-domain evidence."
 }
 ```
+
+The example is **abbreviated** — a real assessment has 5–8 requirements. Fed
+through the shipped `generalist` scorecard it lands mid-band and routes to
+`review` (below the `4.3` auto-stage bar): no requirement is a hard gate, and
+every rating ≥ 2 cites evidence. Drop the domain requirement to `rating: 2` and
+it becomes an unmet `critical` + `domain` gate that caps the score to `2.5` and
+routes to `filtered` — the deterministic behavior `fit_score.py` enforces no
+matter what the prose says.
 
 Field rules:
 

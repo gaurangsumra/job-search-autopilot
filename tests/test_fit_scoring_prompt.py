@@ -100,6 +100,38 @@ def test_example_flows_through_the_deterministic_scorer():
     assert any(r["rating"] >= 2 for r in cited)
 
 
+def test_example_routes_as_the_prose_claims():
+    """The worked example must actually land in `review` (no hard gate), matching
+    the paragraph under it — so the canonical example a model imitates can't drift
+    into a capped/filtered case while claiming high confidence."""
+    a = _example_assessment()
+    job = {"title": "Product Manager",
+           "description": "Own a product area end to end and ship outcomes.",
+           "jd_status": "enriched"}
+    out = F.apply_assessment(job, a, _evidence(), _scoring_cfg())
+    assert out["fit_decision"] == "review", out["fit_decision"]
+    assert not out["fit_audit"]["critical_gaps"], out["fit_audit"]["critical_gaps"]
+    assert not out["fit_audit"]["caps"], out["fit_audit"]["caps"]
+
+
+def test_uncited_positive_rating_is_downgraded():
+    """Binds the prompt's headline promise ('a rating >= 2 must cite evidence or
+    it is downgraded to 1') to fit_score.py's actual behavior."""
+    a = _example_assessment()
+    # strip evidence from the first requirement that cites any and is rated >= 2
+    stripped = json.loads(json.dumps(a))
+    target = next(r for r in stripped["requirements"]
+                  if r["rating"] >= 2 and r["evidence_ids"])
+    req_text = target["requirement"]
+    target["evidence_ids"] = []
+    job = {"title": "Product Manager", "description": "Own a product area.",
+           "jd_status": "enriched"}
+    out = F.apply_assessment(job, stripped, _evidence(), _scoring_cfg())
+    downgraded = next(r for r in out["fit_audit"]["requirements"]
+                      if r["requirement"] == req_text)
+    assert downgraded["rating"] == 1, downgraded["rating"]
+
+
 if __name__ == "__main__":
     import pytest
     raise SystemExit(pytest.main([__file__, "-q"]))
