@@ -35,6 +35,14 @@ Core is in progress: `store.py`, `gate.py`, `check_liveness.py`, `fit_score.py`,
 and `reconcile.py` with tests, plus the config templates. Discovery,
 digest, outreach, and the full docs land in later phases. See the build plan.
 
+The first skill prompt, [`skill/prompts/fit_scoring.md`](skill/prompts/fit_scoring.md),
+is now present: it produces the anchored 0–4 ratings and cited evidence that
+`fit_score.py` turns into a score and routing decision. It is fully
+config-driven (role families from `config/scoring.yml`, proof from
+`data/evidence.json`) and reads the optional `data/calibration.md` appendix as
+advisory tie-break context only. A spec-sync test binds the prompt's documented
+output to the scorer's contract so the two can't drift.
+
 ## Quickstart (core)
 
 ```bash
